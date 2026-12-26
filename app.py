@@ -5964,7 +5964,6 @@ with tab6:
             c_neb1, c_neb2 = st.columns(2)
 
             # ===== COLUMN 1 =====
-
             with c_neb1:
 
                 chk_plan_comb_neb = st.checkbox(
@@ -6020,7 +6019,6 @@ with tab6:
                         key="sel_plan_pulm_dose")
 
             # ===== COLUMN 2 =====
-
             with c_neb2:
 
                 chk_plan_gtn_neb = st.checkbox("Neb GTN", key="chk_plan_gtn_neb")
