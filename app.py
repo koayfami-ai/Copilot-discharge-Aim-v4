@@ -5484,8 +5484,11 @@ with tab6:
                 st.caption(f"Shock index: {hr/sbp:.2f}" if sbp > 0 and hr > 0 else "Shock index: awaiting HR and SBP")
                 st.caption(f"Diastolic shock index: {hr/dbp:.2f}" if dbp > 0 and hr > 0 else "Diastolic shock index: awaiting HR and DBP")
                 st.text_area("Other haemodynamic findings", key=f"ino_{prefix}_hemodynamics", height=65)
+                
+                ino_observation_inputs(
+                    "pre",
+                    "Previous / Pre-adjustment Observations")
 
-            ino_observation_inputs("Pre-adjustment observations"),
             mult_inotropes_ward = st.multiselect(
                 "Highest Inotropes / Vasopressors Required in Ward",
                 [
@@ -5806,7 +5809,10 @@ with tab6:
 
         if st.session_state.get("sel_inotropes_needed") == "Yes":
             # Current/post observations use the same fields and calculations.
-            ino_observation_inputs("post", "Current / post-adjustment observations")
+            ino_observation_inputs(
+                "post",
+                "Current / Post-adjustment Observations")
+
 
         with st.expander("Ward-round inotrope changes (planned / implemented)", expanded=True):
             changes = st.session_state.get("ino_ward_round_changes", [])
