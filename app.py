@@ -5666,11 +5666,54 @@ with tab6:
                 st.caption("Confirm the actual prepared concentration, prescribed dose, dosing weight and pump settings independently.")
                 if not (fixed or nonweight):
                     st.caption("BMI >30 kg/m²: supplied reference charts specify ideal body weight for initial weight-based calculations.")
+                
+                def save_calculated_inotrope(drug, dose, rate, unit):
+
+                    drug_label = {
+                        "Noradrenaline": "IV Noradrenaline",
+                        "Adrenaline": "IV Adrenaline",
+                        "Dobutamine": "IV Dobutamine",
+                        "Dopamine": "IV Dopamine",
+                        "Vasopressin": "IV Vasopressin",
+                    }[drug]
+
+                    slug = (
+                        drug_label.lower()
+                        .replace(" ", "_")
+                        .replace("/", "_")
+                    )
+
+                    selected = list(
+                        st.session_state.get("mult_inotropes_ward", [])
+                    )
+
+                    selected = [
+                        x for x in selected
+                        if x != "Nil / None"
+                    ]
+
+                    if drug_label not in selected:
+                        selected.append(drug_label)
+
+                    st.session_state["mult_inotropes_ward"] = selected
+                    st.session_state["sel_inotropes_needed"] = "Yes"
+
+                    st.session_state[
+                        f"txt_ino_dose_{slug}"
+                    ] = f"{dose:.4f} {unit}"
+
+                    st.session_state[
+                        f"txt_ino_rate_{slug}"
+                    ] = f"{rate:.3f} mL/hr"
+
+                
                 if "Desired Dose" in rad_calc_mode:
                     d = st.number_input(f"Desired dose ({dose_unit})", min_value=0.0, value=0.0, step=0.01, format="%.4f", key="calc_ino_desired_dose")
                     if d > 0:
                         st.metric("Calculated pump rate", f"{to_rate(d):.3f} mL/hr")
                         st.info(f"Dose reference: {tier(d)}")
+                
+
                 else:
                     r = st.number_input("Pump rate (mL/hr)", min_value=0.0, value=0.0, step=0.1, format="%.3f", key="calc_ino_reverse_rate")
                     if r > 0:
