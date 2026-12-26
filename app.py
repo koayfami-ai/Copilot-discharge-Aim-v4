@@ -5467,7 +5467,20 @@ with tab6:
 
                 with c3:
                     st.number_input("CRT (seconds)", min_value=0.0, max_value=30.0, value=0.0, step=0.5, key=f"ino_{prefix}_crt")
-                    st.multiselect("Mental status", ["Not recorded", "Alert", "lethargy", "drowsy", "agitated", "Confused", "Responds to voice", "Responds to pain", "Unresponsive", "intubated", "Other"], key=f"ino_{prefix}_mental")
+                    st.multiselect("Mental status",["Not recorded",
+                                                    "Alert",
+                                                    "Lethargic",
+                                                    "Drowsy",
+                                                    "Agitated",
+                                                    "Confused",
+                                                    "Responds to voice",
+                                                    "Responds to pain",
+                                                    "Unresponsive",
+                                                    "Intubated",
+                                                    "Other"
+                                                   ],
+                                   key=f"ino_{prefix}_mental")
+
                 st.caption(f"Shock index: {hr/sbp:.2f}" if sbp > 0 and hr > 0 else "Shock index: awaiting HR and SBP")
                 st.caption(f"Diastolic shock index: {hr/dbp:.2f}" if dbp > 0 and hr > 0 else "Diastolic shock index: awaiting HR and DBP")
                 st.text_area("Other haemodynamic findings", key=f"ino_{prefix}_hemodynamics", height=65)
@@ -5684,6 +5697,8 @@ with tab6:
                     if action_now in ("Increase", "Reduce", "Off") and not prior_dose:
                         ss["ino_round_feedback"] = "Previous dose not recorded; confirm baseline before applying."
                         return
+                    if action_now == "Continue Same": dose = previous_dose
+                        rate = previous_rate
                     if action_now == "Increase" and prior_dose:
                         try:
                             if float(prior_dose.split()[0]) >= dose:
@@ -5718,8 +5733,8 @@ with tab6:
                         "pre_dsi": round(ss["ino_pre_hr"] / ss["ino_pre_dbp"], 3) if ss.get("ino_pre_dbp", 0) and ss.get("ino_pre_hr", 0) else None,
                         "post_dsi": round(ss["ino_post_hr"] / ss["ino_post_dbp"], 3) if ss.get("ino_post_dbp", 0) and ss.get("ino_post_hr", 0) else None,
                         "pre_crt": ss.get("ino_pre_crt", 0), "post_crt": ss.get("ino_post_crt", 0),
-                        "pre_mental": ss.get("ino_pre_mental", "Not recorded"),
-                        "post_mental": ss.get("ino_post_mental", "Not recorded"),
+                        "pre_mental": ", ".join(ss.get("ino_pre_mental", [])),
+                        "post_mental": ", ".join(ss.get("ino_post_mental", [])),
                     }
                     history = list(ss.get("ino_ward_round_changes", []))
                     history.append(entry)
