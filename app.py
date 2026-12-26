@@ -5904,9 +5904,9 @@ with tab6:
                 "**Active Inotropes & Vasopressors (Dose & Rate):** "
                 f"{full_callout_str}"
             )
-
+        
         else:
-            st.info("No active inotropes currently 
+            st.info("No active inotropes currently")
 
                     # ==========================================
         # RESPIRATORY & OXYGENATION MANAGEMENT
