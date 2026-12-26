@@ -5418,65 +5418,6 @@ with tab6:
         # ==========================================
 
         st.subheader("💓 Circulatory Support")
-
-        sel_cvs_action = st.selectbox(
-            "Inotrope / Vasopressor Support Action",
-            [
-                "None",
-                "Initiate",
-                "Increase",
-                "Reduce",
-                "Off"
-            ],
-            index=None,
-            placeholder="Select action",
-            key="sel_cvs_support_action"
-        )
-
-        if sel_cvs_action and sel_cvs_action != "None":
-
-            txt_cvs_agent = st.text_input(
-                "Inotrope / Vasopressor Type",
-                key="txt_cvs_support_agent"
-            )
-
-            c_cvs1, c_cvs2 = st.columns(2)
-
-            with c_cvs1:
-                txt_cvs_pre = st.text_input(
-                    "Pre-adjustment Dose / Support",
-                    key="txt_cvs_support_pre"
-                )
-
-            with c_cvs2:
-                txt_cvs_post = st.text_input(
-                    "Post-adjustment Dose / Support",
-                    key="txt_cvs_support_post"
-                )
-
-            st.markdown("#### Pre- and Post-Inotrope Vital Signs")
-
-            c_pre, c_post = st.columns(2)
-
-            with c_pre:
-                txt_cvs_pre_vs = st.text_area(
-                    "Pre-adjustment Vital Signs",
-                    placeholder="BP, MAP, HR, SpO2, perfusion",
-                    key="txt_cvs_pre_vitals"
-                )
-
-            with c_post:
-                txt_cvs_post_vs = st.text_area(
-                    "Post-adjustment Vital Signs",
-                    placeholder="BP, MAP, HR, SpO2, perfusion",
-                    key="txt_cvs_post_vitals"
-                )
-
-
-            txt_cvs_target = st.text_area(
-                "Target / Aim",
-                key="txt_cvs_support_target"
-            )
       
 
     # --- Section 8: Inotropic / Vasopressor Support & Interactive Calculator ---
@@ -5526,12 +5467,12 @@ with tab6:
 
                 with c3:
                     st.number_input("CRT (seconds)", min_value=0.0, max_value=30.0, value=0.0, step=0.5, key=f"ino_{prefix}_crt")
-                    st.selectbox("Mental status", ["Not recorded", "Alert", "Confused", "Responds to voice", "Responds to pain", "Unresponsive", "Other"], key=f"ino_{prefix}_mental")
+                    st.multiselect("Mental status", ["Not recorded", "Alert", "lethargy", "drowsy", "agitated", "Confused", "Responds to voice", "Responds to pain", "Unresponsive", "intubated", "Other"], key=f"ino_{prefix}_mental")
                 st.caption(f"Shock index: {hr/sbp:.2f}" if sbp > 0 and hr > 0 else "Shock index: awaiting HR and SBP")
                 st.caption(f"Diastolic shock index: {hr/dbp:.2f}" if dbp > 0 and hr > 0 else "Diastolic shock index: awaiting HR and DBP")
                 st.text_area("Other haemodynamic findings", key=f"ino_{prefix}_hemodynamics", height=65)
 
-            ino_observation_inputs("pre", "Previous / pre-intervention observations")
+            ino_observation_inputs("Pre-adjustment observations")
             mult_inotropes_ward = st.multiselect(
                 "Highest Inotropes / Vasopressors Required in Ward",
                 [
@@ -5725,7 +5666,7 @@ with tab6:
                     st.text_input("Previous pump rate (mL/hr)", key="ino_round_prev_rate_override", placeholder=stored_prev_rate or "e.g. 2.25")
                 st.caption("Leave blank to use the existing active-inotrope record; otherwise enter both previous values.")
                 st.markdown("#### Ward-round inotrope action")
-                action = st.selectbox("Action", ["Initiate", "Increase", "Reduce", "Off"], key="ino_round_action")
+                action = st.selectbox("Action", ["Initiate", "Continue Same", "Increase", "Reduce", "Off"], key="ino_round_action")
                 implementation = st.radio("Status", ["Planned", "Implemented"], horizontal=True, key="ino_round_status")
                 st.caption("Planned actions are documented but do not change the active infusion record.")
 
@@ -5849,7 +5790,7 @@ with tab6:
 
         if st.session_state.get("sel_inotropes_needed") == "Yes":
             # Current/post observations use the same fields and calculations.
-            ino_observation_inputs("post", "Current / post-intervention observations")
+            ino_observation_inputs("post", "Current / post-adjustment observations")
 
         with st.expander("Ward-round inotrope changes (planned / implemented)", expanded=True):
             changes = st.session_state.get("ino_ward_round_changes", [])
