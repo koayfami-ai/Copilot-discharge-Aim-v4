@@ -5697,7 +5697,8 @@ with tab6:
                     if action_now in ("Increase", "Reduce", "Off") and not prior_dose:
                         ss["ino_round_feedback"] = "Previous dose not recorded; confirm baseline before applying."
                         return
-                    if action_now == "Continue Same": dose = previous_dose
+                    if action_now == "Continue Same": 
+                        dose = previous_dose
                         rate = previous_rate
                     if action_now == "Increase" and prior_dose:
                         try:
