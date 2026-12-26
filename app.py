@@ -5683,15 +5683,13 @@ with tab6:
                 st.caption("Leave blank to use the existing active-inotrope record; otherwise enter both previous values.")
                 st.markdown("#### Ward-round inotrope action")
                 action = st.selectbox("Action", ["Initiate", "Continue Same", "Increase", "Reduce", "Off"], key="ino_round_action")
-                implementation = st.radio("Status", ["Planned", "Implemented"], horizontal=True, key="ino_round_status")
-                st.caption("Planned actions are documented but do not change the active infusion record.")
-
+                
                 def apply_ward_round(drug, dose, rate, unit):
                     drug_label = "IV " + drug
                     slug = drug_label.lower().replace(" ", "_").replace("/", "_")
                     ss = st.session_state
                     action_now = ss.get("ino_round_action", "Initiate")
-                    status_now = ss.get("ino_round_status", "Planned")
+                    status_now = "Implemented"
                     prior_dose = ss.get("ino_round_prev_dose_override", "").strip() or ss.get(f"txt_ino_dose_{slug}", "")
                     prior_rate = ss.get("ino_round_prev_rate_override", "").strip() or ss.get(f"txt_ino_rate_{slug}", "")
                     if bool(ss.get("ino_round_prev_dose_override", "").strip()) != bool(ss.get("ino_round_prev_rate_override", "").strip()):
@@ -5723,12 +5721,8 @@ with tab6:
                         "target_dbp": ss.get("ino_target_dbp", 0),
                         "new_dose": "Off" if action_now == "Off" else f"{dose:.4f} {unit}",
                         "new_rate": "Off" if action_now == "Off" else f"{rate:.3f} mL/hr",
-                        "pre_bp": ss.get("ino_pre_bp", ""), "pre_hr": ss.get("ino_pre_hr", ""),
                         "pre_map": ss.get("ino_pre_map", ""),
-                        "pre_hemodynamics": ss.get("ino_pre_hemodynamics", ""),
-                        "post_bp": ss.get("ino_post_bp", ""), "post_hr": ss.get("ino_post_hr", ""),
                         "post_map": ss.get("ino_post_map", ""),
-                        "post_hemodynamics": ss.get("ino_post_hemodynamics", ""),
                         "target_map": ss.get("ino_target_map", 0),
                         "pre_sbp": ss.get("ino_pre_sbp", 0), "pre_dbp": ss.get("ino_pre_dbp", 0),
                         "post_sbp": ss.get("ino_post_sbp", 0), "post_dbp": ss.get("ino_post_dbp", 0),
@@ -5814,7 +5808,7 @@ with tab6:
                 "Current / Post-adjustment Observations")
 
 
-        with st.expander("Ward-round inotrope changes (planned / implemented)", expanded=True):
+        with st.expander("Ward-round Inotrope Adjustments", expanded=True):
             changes = st.session_state.get("ino_ward_round_changes", [])
             if changes:
                 st.dataframe(changes, hide_index=True, use_container_width=True)
