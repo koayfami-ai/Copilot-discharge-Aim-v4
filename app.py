@@ -5641,7 +5641,9 @@ with tab6:
                     if nonweight:
                         return "Non-weight-based: check prescribed reference"
                     if agent == "Adrenaline" and 0.5 < d <= 1.0:
-                        return "Post-cardiac arrest resuscitation care dose (user-supplied reference classification)"
+                        return ("Post-cardiac arrest resuscitation care dose"
+                        "(>0.5–1 mcg/kg/min)")
+
                     limits = {
                         "Noradrenaline": (0.01, 1, 3),
                         "Adrenaline": (0.01, 0.05, 0.5),
