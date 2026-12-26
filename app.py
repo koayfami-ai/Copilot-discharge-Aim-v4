@@ -5485,7 +5485,7 @@ with tab6:
                 st.caption(f"Diastolic shock index: {hr/dbp:.2f}" if dbp > 0 and hr > 0 else "Diastolic shock index: awaiting HR and DBP")
                 st.text_area("Other haemodynamic findings", key=f"ino_{prefix}_hemodynamics", height=65)
 
-            ino_observation_inputs("Pre-adjustment observations")
+            ino_observation_inputs("Pre-adjustment observations"),
             mult_inotropes_ward = st.multiselect(
                 "Highest Inotropes / Vasopressors Required in Ward",
                 [
