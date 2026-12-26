@@ -5906,191 +5906,337 @@ with tab6:
             )
 
         else:
-            st.info("No active inotropes currently selected.")
+            st.info("No active inotropes currently 
 
-          # ==========================================
+                    # ==========================================
         # RESPIRATORY & OXYGENATION MANAGEMENT
         # ==========================================
 
         st.subheader("🫁 Respiratory & Oxygenation")
 
-        # Independent previous/current respiratory observations (not linked to treatment orders).
-        with st.expander("FiO2 and ABG trend: previous vs current", expanded=True):
-            st.caption("Previous setting and calculation first, followed by current/planned setting and calculation. Planned calculations are hypothetical unless based on a matched ABG.")
-            barometric = st.number_input("Atmospheric pressure (mmHg)", min_value=500.0, max_value=800.0, value=760.0, step=1.0, key="resp_barometric")
-            rq = st.number_input("Respiratory quotient (RQ)", min_value=0.6, max_value=1.2, value=0.8, step=0.05, key="resp_rq")
-            respiratory_results = {}
-            for title, prefix in (("Previous", "resp_prev"), ("Current / planned", "resp_curr")):
-                with st.container(border=True):
-                    st.markdown(f"### {title} oxygen setting")
-                    modality = st.selectbox(f"{title} oxygen support", ["Not recorded", "RA (Room air)", "NPO (Nasal prongs)", "Nasal cannula", "Simple mask", "HFM", "VMO", "Venturi mask", "Non-rebreather mask", "HFNC", "NIV", "Intubated", "Other"], key=f"{prefix}_modality")
-                    fio2 = st.number_input(f"{title} FiO2 (%)", min_value=0, max_value=100, value=0, step=1, key=f"{prefix}_fio2")
-                    pao2 = st.number_input(f"{title} PaO2 (mmHg)", min_value=0.0, max_value=800.0, value=0.0, step=1.0, key=f"{prefix}_pao2")
-                    paco2 = st.number_input(f"{title} PaCO2 (mmHg)", min_value=0.0, max_value=200.0, value=0.0, step=1.0, key=f"{prefix}_paco2")
-                    if modality == "RA (Room air)" and fio2 != 21:
-                        st.warning("Room air requires FiO2 21%. Set FiO2 to 21% for valid calculations.")
-                    if modality == "RA (Room air)" and fio2 == 21:
-                        st.caption("Room air selected (FiO2 21%).")
-                    result = {"pf": None, "pao_alv": None, "aa": None}
-                    if fio2 and fio2 < 21:
-                        st.warning("FiO2 below 21%: verify the entered oxygen mixture.")
-                    if fio2 >= 21 and (modality != "RA (Room air)" or fio2 == 21) and pao2 > 0:
-                        result["pf"] = pao2 / (fio2 / 100.0)
-                    if fio2 >= 21 and (modality != "RA (Room air)" or fio2 == 21) and paco2 > 0:
-                        result["pao_alv"] = (fio2 / 100.0) * (barometric - 47.0) - paco2 / rq
-                        if pao2 > 0:
-                            result["aa"] = result["pao_alv"] - pao2
-                    st.markdown("**Calculated oxygenation**")
-                    for label, field, unit in (("P/F ratio", "pf", "mmHg"), ("Alveolar PO2", "pao_alv", "mmHg"), ("A-a gradient", "aa", "mmHg")):
-                        val = result[field]
-                        st.metric(label, f"{val:.1f} {unit}" if val is not None else "Not calculated")
-                    respiratory_results[title] = result
-                if title == "Previous":
-                    st.markdown("### Decide next oxygen support")
-                    
-                    sel_oxygen_action = st.selectbox("Oxygen Support Action",[
-                        "None",
-                        "Initiate",
-                        "Maintain",
-                        "Escalate",
-                        "Wean",
-                        "Stop"], index=None, placeholder="Select action",
-                                                     key="sel_resp_oxygen_action")
-                    chk_prop_up_45 = st.checkbox("Prop up patient", value=False, key="chk_resp_propup_45")
-                    
-                    if sel_oxygen_action and sel_oxygen_action != "None":
-                        txt_o2_target = st.text_input("Target SpO₂ / Oxygenation Aim", key="txt_resp_o2_target")
-                        
-                        txt_o2_remarks = st.text_area("Oxygen Escalation / Weaning Remarks", key="txt_resp_o2_remarks")
-        
-            # ==========================================
-            # RESPIRATORY OXYGENATION TREND TABLE
-            # ==========================================
+        oxygen_required = st.radio(
+            "Does patient require oxygen support?",
+            ["No", "Yes"],
+            horizontal=True,
+            key="sel_resp_oxygen_required"
+        )
 
-            st.markdown("### 📊 Respiratory Oxygenation Trend")
+        if oxygen_required == "Yes":
 
-            prev = respiratory_results["Previous"]
-            curr = respiratory_results["Current / planned"]
+            with st.expander(
+                "Oxygen Support & ABG Assessment",
+                expanded=True
+            ):
 
-            def format_resp_value(value):
-                if value is None:
-                    return "N/A"
-                return f"{value:.1f}"
-
-            trend_data = {
-                "Parameter": [
-                    "P/F Ratio",
-                    "Alveolar PO₂ (mmHg)",
-                    "A–a Gradient (mmHg)"
-                ],
-                "Previous": [
-                    format_resp_value(prev["pf"]),
-                    format_resp_value(prev["pao_alv"]),
-                    format_resp_value(prev["aa"])
-                ],
-                "Current / Planned": [
-                    format_resp_value(curr["pf"]),
-                    format_resp_value(curr["pao_alv"]),
-                    format_resp_value(curr["aa"])
-                ]
-            }
-
-            st.dataframe(
-                trend_data,
-                hide_index=True,
-                use_container_width=True
-            )
-
-
-            # ===== NEBULISATION MANAGEMENT =====
-
-            st.markdown(
-                "**Inpatient Nebulisation Therapy Orders (Check to Configure):**")
-
-            c_neb1, c_neb2 = st.columns(2)
-
-            # ===== COLUMN 1 =====
-            with c_neb1:
-
-                chk_plan_comb_neb = st.checkbox(
-                    "Neb Combivent",
-                    key="chk_plan_comb_neb"
+                st.caption(
+                    "Previous oxygen setting → Oxygen support action → "
+                    "Current/planned setting → Oxygenation trend"
                 )
 
-                if chk_plan_comb_neb:
-                    sel_plan_comb_neb = st.selectbox(
+                barometric = st.number_input(
+                    "Atmospheric pressure (mmHg)",
+                    min_value=500.0,
+                    max_value=800.0,
+                    value=760.0,
+                    step=1.0,
+                    key="resp_barometric"
+                )
+
+                rq = st.number_input(
+                    "Respiratory quotient (RQ)",
+                    min_value=0.6,
+                    max_value=1.2,
+                    value=0.8,
+                    step=0.05,
+                    key="resp_rq"
+                )
+
+                respiratory_results = {}
+
+                for title, prefix in (
+                    ("Previous", "resp_prev"),
+                    ("Current / planned", "resp_curr")
+                ):
+
+                    with st.container(border=True):
+
+                        st.markdown(f"### {title} oxygen setting")
+
+                        modality = st.selectbox(
+                            f"{title} oxygen support",
+                            [
+                                "Not recorded",
+                                "RA (Room air)",
+                                "NPO (Nasal prongs)",
+                                "Nasal cannula",
+                                "Simple mask",
+                                "HFM",
+                                "VMO",
+                                "Venturi mask",
+                                "Non-rebreather mask",
+                                "HFNC",
+                                "NIV",
+                                "Intubated",
+                                "Other"
+                            ],
+                            key=f"{prefix}_modality"
+                        )
+
+                        fio2 = st.number_input(
+                            f"{title} FiO2 (%)",
+                            min_value=0,
+                            max_value=100,
+                            value=0,
+                            step=1,
+                            key=f"{prefix}_fio2"
+                        )
+
+                        pao2 = st.number_input(
+                            f"{title} PaO2 (mmHg)",
+                            min_value=0.0,
+                            max_value=800.0,
+                            value=0.0,
+                            step=1.0,
+                            key=f"{prefix}_pao2"
+                        )
+
+                        paco2 = st.number_input(
+                            f"{title} PaCO2 (mmHg)",
+                            min_value=0.0,
+                            max_value=200.0,
+                            value=0.0,
+                            step=1.0,
+                            key=f"{prefix}_paco2"
+                        )
+
+                        result = {
+                            "pf": None,
+                            "pao_alv": None,
+                            "aa": None
+                        }
+
+                        valid_fio2 = 21 <= fio2 <= 100
+
+                        if modality == "RA (Room air)" and fio2 != 21:
+                            st.warning(
+                                "Room air requires FiO2 21%."
+                            )
+                            valid_fio2 = False
+
+                        if fio2 > 0 and fio2 < 21:
+                            st.warning(
+                                "Verify FiO2: value below 21%."
+                            )
+
+                        if valid_fio2 and pao2 > 0:
+                            result["pf"] = pao2 / (fio2 / 100.0)
+
+                        if valid_fio2 and paco2 > 0:
+                            result["pao_alv"] = (
+                                (fio2 / 100.0) * (barometric - 47.0)
+                                - paco2 / rq
+                            )
+
+                            if pao2 > 0:
+                                result["aa"] = (
+                                    result["pao_alv"] - pao2
+                                )
+
+                        st.markdown("**Calculated oxygenation**")
+
+                        for label, field, unit in (
+                            ("P/F ratio", "pf", "mmHg"),
+                            ("Alveolar PO2", "pao_alv", "mmHg"),
+                            ("A-a gradient", "aa", "mmHg")
+                        ):
+
+                            val = result[field]
+
+                            st.metric(
+                                label,
+                                f"{val:.1f} {unit}"
+                                if val is not None
+                                else "Not calculated"
+                            )
+
+                        respiratory_results[title] = result
+
+                    # ==================================
+                    # OXYGEN ACTION BETWEEN ASSESSMENTS
+                    # ==================================
+
+                    if title == "Previous":
+
+                        st.markdown(
+                            "### Decide Next Oxygen Support"
+                        )
+
+                        sel_oxygen_action = st.selectbox(
+                            "Oxygen Support Action",
+                            [
+                                "None",
+                                "Initiate",
+                                "Maintain",
+                                "Escalate",
+                                "Wean",
+                                "Stop"
+                            ],
+                            index=None,
+                            placeholder="Select action",
+                            key="sel_resp_oxygen_action"
+                        )
+
+                        chk_prop_up_45 = st.checkbox(
+                            "Prop up patient",
+                            value=False,
+                            key="chk_resp_propup_45"
+                        )
+
+                        if (
+                            sel_oxygen_action
+                            and sel_oxygen_action != "None"
+                        ):
+
+                            txt_o2_target = st.text_input(
+                                "Target SpO₂ / Oxygenation Aim",
+                                key="txt_resp_o2_target"
+                            )
+
+                            txt_o2_remarks = st.text_area(
+                                "Oxygen Escalation / Weaning Remarks",
+                                key="txt_resp_o2_remarks"
+                            )
+
+                # ======================================
+                # RESPIRATORY TREND TABLE
+                # ======================================
+
+                st.markdown(
+                    "### 📊 Respiratory Oxygenation Trend"
+                )
+
+                prev = respiratory_results["Previous"]
+                curr = respiratory_results["Current / planned"]
+
+                def format_resp_value(value):
+                    if value is None:
+                        return "N/A"
+                    return f"{value:.1f}"
+
+                trend_data = {
+                    "Parameter": [
+                        "P/F Ratio",
+                        "Alveolar PO₂ (mmHg)",
+                        "A–a Gradient (mmHg)"
+                    ],
+                    "Previous": [
+                        format_resp_value(prev["pf"]),
+                        format_resp_value(prev["pao_alv"]),
+                        format_resp_value(prev["aa"])
+                    ],
+                    "Current / Planned": [
+                        format_resp_value(curr["pf"]),
+                        format_resp_value(curr["pao_alv"]),
+                        format_resp_value(curr["aa"])
+                    ]
+                }
+
+                st.dataframe(
+                    trend_data,
+                    hide_index=True,
+                    use_container_width=True
+                )
+
+        # ==========================================
+        # NEBULISATION MANAGEMENT
+        # ==========================================
+
+        st.markdown(
+            "**Inpatient Nebulisation Therapy Orders "
+            "(Check to Configure):**")
+
+        c_neb1, c_neb2 = st.columns(2)
+
+            # ===== COLUMN 1 =====
+        with c_neb1:
+
+            chk_plan_comb_neb = st.checkbox(
+                    "Neb Combivent",
+                    key="chk_plan_comb_neb")
+            
+            if chk_plan_comb_neb:
+                sel_plan_comb_neb = st.selectbox(
                         "Combivent Action",
                         ["Start", "Continue", "Increase", "Reduce", "Off"],
                         index=0,
                         key="sel_plan_comb_neb"
                     )
 
-                    sel_plan_comb_freq = st.selectbox(
+                sel_plan_comb_freq = st.selectbox(
                         "Combivent Freq",
                         ["4 hrly", "QID", "TDS", "BD", "STAT"],
                         key="sel_plan_comb_freq"
                     )
 
-                chk_plan_salb_neb = st.checkbox(
+            chk_plan_salb_neb = st.checkbox(
                     "Neb Salbutamol",
-                    key="chk_plan_salb_neb"
-                )
+                    key="chk_plan_salb_neb")
 
-                if chk_plan_salb_neb:
-                    sel_plan_salb_neb = st.selectbox(
+            if chk_plan_salb_neb:
+                sel_plan_salb_neb = st.selectbox(
                         "Salbutamol Action",
                         ["Start", "Continue", "Increase", "Reduce", "Off"],
                         index=0,
                         key="sel_plan_salb_neb")
 
-                    sel_plan_salb_freq = st.selectbox(
-                        "Salbutamol Freq",
+                sel_plan_salb_freq = st.selectbox(
+                    "Salbutamol Freq",
                         ["QID", "4 hrly", "2 hrly", "hrly", "STAT"],
                         key="sel_plan_salb_freq")
                     
-                chk_plan_pulm_neb = st.checkbox(
+            chk_plan_pulm_neb = st.checkbox(
                     "Neb Pulmicort",
                     key="chk_plan_pulm_neb")
                     
-                if chk_plan_pulm_neb:
-                    sel_plan_pulm_neb = st.selectbox(
+            if chk_plan_pulm_neb:
+                sel_plan_pulm_neb = st.selectbox(
                         "Pulmicort Action",
                         ["Start", "Continue", "Increase", "Reduce", "Off"],
                         index=0,
                         key="sel_plan_pulm_neb")
 
-                    sel_plan_pulm_dose = st.selectbox(
+                sel_plan_pulm_dose = st.selectbox(
                         "Pulmicort Dose",
                         ["0.5mg BD", "1mg BD", "2mg BD", "3mg BD"],
                         key="sel_plan_pulm_dose")
 
             # ===== COLUMN 2 =====
-            with c_neb2:
+        with c_neb2:
 
-                chk_plan_gtn_neb = st.checkbox("Neb GTN", key="chk_plan_gtn_neb")
+            chk_plan_gtn_neb = st.checkbox("Neb GTN", key="chk_plan_gtn_neb")
 
-                if chk_plan_gtn_neb:
-                    sel_plan_gtn_neb = st.selectbox(
+            if chk_plan_gtn_neb:
+                sel_plan_gtn_neb = st.selectbox(
                         "GTN Action",
                         ["5mg PRN", "5mg QID", "Off"],
                         index=0,
                         key="sel_plan_gtn_neb")
 
-                chk_plan_adren_neb = st.checkbox(
-                    "Neb Adrenaline",
+            chk_plan_adren_neb = st.checkbox(
+                "Neb Adrenaline",
                     key="chk_plan_adren_neb")
 
-                if chk_plan_adren_neb:
-                    sel_plan_adren_neb = st.selectbox(
+            if chk_plan_adren_neb:
+                sel_plan_adren_neb = st.selectbox(
                         "Adrenaline Action",
                         ["STAT", "Off"],
                         index=0,
                         key="sel_plan_adren_neb")
                     
-                chk_plan_saline_neb = st.checkbox("Neb Hypertonic Saline", key="chk_plan_saline_neb")
+            chk_plan_saline_neb = st.checkbox("Neb Hypertonic Saline", key="chk_plan_saline_neb")
                 
-                if chk_plan_saline_neb:
-                    sel_plan_saline_neb = st.selectbox("Hypertonic Saline Action", ["STAT", "Off"], index=0, key="sel_plan_saline_neb")
+            if chk_plan_saline_neb:
+                sel_plan_saline_neb = st.selectbox("Hypertonic Saline Action", ["STAT", "Off"], index=0, key="sel_plan_saline_neb")
 
 
 
