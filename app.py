@@ -5486,6 +5486,15 @@ with tab6:
         if sel_inotropes_needed == "Yes":
             st.markdown("#### Pre-intervention haemodynamics")
             st.number_input("Target MAP (mmHg)", min_value=0.0, max_value=200.0, value=0.0, step=1.0, key="ino_target_map", help="0 means no target entered")
+            st.number_input("Target DBP (mmHg)",
+                min_value=0.0,
+                max_value=150.0,
+                value=0.0,
+                step=1.0,
+                key="ino_target_dbp",
+                help="0 means no target entered"
+            )
+
             def ino_observation_inputs(prefix, heading):
                 st.markdown(f"#### {heading}")
                 c1, c2, c3 = st.columns(3)
@@ -5494,7 +5503,27 @@ with tab6:
                     dbp = st.number_input("DBP (mmHg)", min_value=0.0, max_value=250.0, value=0.0, key=f"ino_{prefix}_dbp")
                 with c2:
                     hr = st.number_input("HR (bpm)", min_value=0.0, max_value=300.0, value=0.0, key=f"ino_{prefix}_hr")
-                    st.number_input("MAP (mmHg)", min_value=0.0, max_value=250.0, value=0.0, key=f"ino_{prefix}_map")
+                    # Automatically estimate MAP from SBP and DBP
+                    if sbp > 0 and dbp > 0 and sbp >= dbp:
+
+                        calculated_map = (
+                            sbp + (2 * dbp)
+                        ) / 3
+
+                        st.metric(
+                            "Calculated MAP",
+                            f"{calculated_map:.1f} mmHg"
+                        )
+
+                    else:
+                        calculated_map = None
+                        st.caption("MAP: awaiting valid BP")
+
+                    # Store calculated MAP for ward-round summary
+                    st.session_state[
+                        f"ino_{prefix}_map"
+                    ] = calculated_map
+
                 with c3:
                     st.number_input("CRT (seconds)", min_value=0.0, max_value=30.0, value=0.0, step=0.5, key=f"ino_{prefix}_crt")
                     st.selectbox("Mental status", ["Not recorded", "Alert", "Confused", "Responds to voice", "Responds to pain", "Unresponsive", "Other"], key=f"ino_{prefix}_mental")
@@ -5730,7 +5759,8 @@ with tab6:
                             pass
                     entry = {
                         "drug": drug_label, "action": action_now, "status": status_now,
-                        "previous_dose": prior_dose, "previous_rate": prior_rate,
+                        "previous_dose": prior_dose, "previous_rate": prior_rate, "target_map": ss.get("ino_target_map", 0),
+                        "target_dbp": ss.get("ino_target_dbp", 0),
                         "new_dose": "Off" if action_now == "Off" else f"{dose:.4f} {unit}",
                         "new_rate": "Off" if action_now == "Off" else f"{rate:.3f} mL/hr",
                         "pre_bp": ss.get("ino_pre_bp", ""), "pre_hr": ss.get("ino_pre_hr", ""),
