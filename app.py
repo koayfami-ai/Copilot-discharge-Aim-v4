@@ -5947,37 +5947,59 @@ with tab6:
                     respiratory_results[title] = result
                 if title == "Previous":
                     st.markdown("### Decide next oxygen support")
-            sel_oxygen_action = st.selectbox(
-                "Oxygen Support Action",
-                [
-                    "None",
-                    "Initiate",
-                    "Maintain",
-                    "Escalate",
-                    "Wean",
-                    "Stop"
-                ],
-                index=None,
-                placeholder="Select action",
-                key="sel_resp_oxygen_action")
+                    
+                    sel_oxygen_action = st.selectbox("Oxygen Support Action",[
+                        "None",
+                        "Initiate",
+                        "Maintain",
+                        "Escalate",
+                        "Wean",
+                        "Stop"], index=None, placeholder="Select action",
+                                                     key="sel_resp_oxygen_action")
+                    chk_prop_up_45 = st.checkbox("Prop up patient", value=False, key="chk_resp_propup_45")
+                    
+                    if sel_oxygen_action and sel_oxygen_action != "None":
+                        txt_o2_target = st.text_input("Target SpO₂ / Oxygenation Aim", key="txt_resp_o2_target")
+                        
+                        txt_o2_remarks = st.text_area("Oxygen Escalation / Weaning Remarks", key="txt_resp_o2_remarks")
         
-            st.markdown("**Trend (current minus previous)**")
-            trend_cols = st.columns(3)
-            for col, label, field in zip(trend_cols, ("P/F ratio", "Alveolar PO2", "A-a gradient"), ("pf", "pao_alv", "aa")):
-                a, b = respiratory_results["Previous"][field], respiratory_results["Current / planned"][field]
-                col.metric(label, f"{b:.1f}" if b is not None else "N/A", delta=f"{b-a:+.1f}" if a is not None and b is not None else None, delta_color="off")
-            st.caption("Simplified alveolar equation: PAO2 = FiO2 x (PB - 47) - PaCO2/RQ; A-a = PAO2 - PaO2; P/F = PaO2 / FiO2 (fraction). Estimates require matched ABG and FiO2, and clinical review.")
+            # ==========================================
+            # RESPIRATORY OXYGENATION TREND TABLE
+            # ==========================================
 
-        chk_prop_up_45 = st.checkbox("Prop up patient", value=False, key="chk_resp_propup_45")
+            st.markdown("### 📊 Respiratory Oxygenation Trend")
 
-        if sel_oxygen_action and sel_oxygen_action != "None":
-            txt_o2_target = st.text_input(
-                "Target SpO₂ / Oxygenation Aim",
-                key="txt_resp_o2_target")
+            prev = respiratory_results["Previous"]
+            curr = respiratory_results["Current / planned"]
 
-            txt_o2_remarks = st.text_area(
-                "Oxygen Escalation / Weaning Remarks",
-                key="txt_resp_o2_remarks")
+            def format_resp_value(value):
+                if value is None:
+                    return "N/A"
+                return f"{value:.1f}"
+
+            trend_data = {
+                "Parameter": [
+                    "P/F Ratio",
+                    "Alveolar PO₂ (mmHg)",
+                    "A–a Gradient (mmHg)"
+                ],
+                "Previous": [
+                    format_resp_value(prev["pf"]),
+                    format_resp_value(prev["pao_alv"]),
+                    format_resp_value(prev["aa"])
+                ],
+                "Current / Planned": [
+                    format_resp_value(curr["pf"]),
+                    format_resp_value(curr["pao_alv"]),
+                    format_resp_value(curr["aa"])
+                ]
+            }
+
+            st.dataframe(
+                trend_data,
+                hide_index=True,
+                use_container_width=True
+            )
 
 
             # ===== NEBULISATION MANAGEMENT =====
