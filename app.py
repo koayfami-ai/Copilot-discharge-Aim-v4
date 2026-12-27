@@ -2967,7 +2967,19 @@ with tab3:
 
 
 with tab4:
-    st.header("4. Investigations & Diagnostic Trends")
+    st.header("4. Lab, Cultures & Imaging Trends")
+
+    st.subheader("🖼️ Section 6: Radiological Investigations")
+        col_rad1, col_rad2 = st.columns(2)
+        with col_rad1:
+            txt_cxr = st.text_area("CXR Findings", value="", key="txt_cxr", placeholder="e.g. Cardiomegaly, bilateral cephalisation, batwing pulmonary edema")
+        with col_rad2:
+            txt_other_rad = st.text_area("Other Imagings (CT / Echo / MRI / Ultrasound)", value="", key="txt_other_rad", placeholder="e.g. Formal Echo: LVEF 30%, severe MR, TR Vmax 3.2 m/s")
+            txt_sec6_others = st.text_input("Section 6 Radiology Remarks / Additional Notes", value="", key="txt_sec6_others", placeholder="e.g. Previous imaging comparison, pending official radiologist report...")
+
+    st.markdown("---")
+
+    
     st.caption("5 Serial Timestamps across admission, ward progress, and predischarge.")
 
     # Initialize Master Persistent Dictionaries in Session State
@@ -4618,9 +4630,9 @@ with tab6:
     st.caption("Navigate through the 6 structured Ward Progress sub-tabs below:")
 
     tab_w1, tab_w2, tab_w3, tab_w4, tab_w5, tab_w6 = st.tabs([
-        "A. Clinical Assessment",
+        "A. Ward Clinical Assessment & Review",
         "B. POCUS & Haemodynamics",
-        "C. Procedures & Dialysis",
+        "C. Procedures, Drainage & Dialysis Support",
         "D. Ward General Care",
         "E. Ward Progress & Predischarge Plan",
         "F. Medication Confirmation & Final Discharge"
@@ -5107,6 +5119,67 @@ with tab6:
                         f"ROX {hour}h: Awaiting complete observations."
                     )
 
+        st.markdown("### Cardiac Arrhythmia Management")
+
+        chk_arrhythmia_plan = st.checkbox(
+            "3) Cardiac Arrhythmia Management Required",
+            key="chk_arrhythmia_plan")
+
+        if chk_arrhythmia_plan:
+
+            c_ar1, c_ar2 = st.columns(2)
+
+            with c_ar1:
+                sel_plan_digoxin = st.selectbox(
+                    "IV Digoxin Dose",
+                    [
+                        "None",
+                        "0.0625 mg STAT bolus",
+                        "0.125 mg STAT bolus",
+                        "0.25 mg STAT bolus",
+                        "0.5 mg STAT bolus"
+                    ],
+                    key="sel_plan_digoxin"
+                )
+
+                sel_plan_amiodarone = st.selectbox(
+                    "IV Amiodarone (Max 1.2g/day)",
+                    [
+                        "None",
+                        "150 mg STAT bolus",
+                        "300 mg STAT bolus over 10 min",
+                        "150 mg over 1 hr infusion",
+                        "300 mg over 1 hr infusion",
+                        "600 mg over 23 hr infusion",
+                        "900 mg over 23 hr infusion"
+                    ],
+                    key="sel_plan_amiodarone"
+                )
+
+            with c_ar2:
+                sel_plan_verapamil = st.selectbox(
+                    "IV Verapamil",
+                    [
+                        "None",
+                        "2.5-5 mg PRN STAT",
+                        "Regular dose 40-80mg TDS"
+                    ],
+                    key="sel_plan_verapamil"
+                )
+
+                txt_cardioversion = st.text_input(
+                    "Cardioversion / Rate Control Notes",
+                    value="",
+                    key="txt_cardioversion"
+                )
+
+                txt_plan_arrhythmia_custom = st.text_input(
+                    "Arrhythmia Custom Remarks / Notes",
+                    value="",
+                    key="txt_plan_arrhythmia_custom"
+                )
+
+
         st.markdown("---")
 
     # ==========================================
@@ -5192,6 +5265,9 @@ with tab6:
                     "respiratory_inotrope_settings": {k: st.session_state[k] for k in _review_keys(st.session_state) if k in st.session_state and k.startswith(("resp_", "ino_", "calc_ino_", "sel_resp_", "txt_resp_", "sel_inotropes_", "mult_inotropes_", "txt_inotropes_", "txt_ino_"))}
                 }
 
+                
+        
+
                 st.session_state[
                     "first_ward_review_snapshot"
                 ] = first_review_snapshot
@@ -5199,7 +5275,8 @@ with tab6:
                 st.success(
                     "First Ward Review snapshot saved successfully."
                 )
-                # ==========================================
+                
+        # ==========================================
         # SAVE INDIVIDUAL FOLLOW-UP REVIEW SNAPSHOT
         # ==========================================
 
@@ -5553,7 +5630,7 @@ with tab6:
 
                 st.info("No active inotropes selected.")
 
-# ==========================================
+            # ==========================================
             # INOTROPE DATES & REMARKS
             # ==========================================
 
@@ -6061,35 +6138,9 @@ with tab6:
 
 
     with tab_w3:
-        st.subheader("🖼️ Section 6: Radiological Investigations")
-        col_rad1, col_rad2 = st.columns(2)
-        with col_rad1:
-            txt_cxr = st.text_area("CXR Findings", value="", key="txt_cxr", placeholder="e.g. Cardiomegaly, bilateral cephalisation, batwing pulmonary edema")
-        with col_rad2:
-            txt_other_rad = st.text_area("Other Imagings (CT / Echo / MRI / Ultrasound)", value="", key="txt_other_rad", placeholder="e.g. Formal Echo: LVEF 30%, severe MR, TR Vmax 3.2 m/s")
-            txt_sec6_others = st.text_input("Section 6 Radiology Remarks / Additional Notes", value="", key="txt_sec6_others", placeholder="e.g. Previous imaging comparison, pending official radiologist report...")
-
-        st.markdown("---")
-
-        # --- Section 7: Fluid Management & Electrolytes Supplementation ---
-        st.subheader("💧 Section 7: Fluid Management & Electrolytes Supplementation")
-        sel_iv_fluid_given = st.selectbox("IV Fluid Given in Ward?", ["No", "Yes"], key="sel_iv_fluid_given")
-        if sel_iv_fluid_given == "Yes":
-            col_f1, col_f2 = st.columns(2)
-            with col_f1:
-                sel_fluid_type = st.selectbox("Type of Drip / IV Fluid", ["Nil / None", "NS 0.9%", "Half Saline (0.45% Saline)", "1/4 Saline", "D5W", "D10W", "Sterofundin", "Plasmalyte", "Albumin 20%", "NSD5", "NSD10", "D5HS", "D5 1/4 Saline", "D10HS", "D10 1/4 Saline", "D20%"], key="sel_fluid_type")
-                dt_off_drip = st.date_input("Date Off Drip / Discontinued", value=None, format="DD/MM/YYYY", key="dt_off_drip")
-                txt_ivd_regime = st.text_input("Fluid Infusion Rate & Regime", value="", key="txt_ivd_regime", placeholder="e.g. 80 mL/hr continuous, Plasmalyte 500 mL over 4 hours")
-                txt_fluid_bolus = st.text_input("Fluid Bolus Administered", value="", key="txt_fluid_bolus", placeholder="e.g. Plasmalyte 250 mL STAT, NS 500 mL bolus over 30 min")
-
-            with col_f2:
-                mult_fluid_target = st.multiselect("Fluid Strategy Target (Select all that apply)", ["Nil / None", "Aim Positive", "Aim Neutral", "Aim Negative", "Slow decongestion", "Rapid decongestion", "Decongest when perfusion better"], default=["Aim Neutral"], key="mult_fluid_target")
-                txt_fluid_vol_target = st.text_input("Target Net Fluid Volume (mL)", value="", key="txt_fluid_vol_target", placeholder="e.g. Net -500 mL/24h, Neutral balance (0 mL/24h)")
-                txt_fluid_mgmt_plan = st.text_area("Fluid Management Plan & Remarks", value="", key="txt_fluid_mgmt_plan", placeholder="e.g. Step down IV Frusemide 40mg BD, restrict oral fluid 1.5L/24h")
-                
-    
-    # ===== DRAINAGE / ASPIRATE CHART =====
-
+        
+        st.subheader("🩺 Procedures, Drainage & Dialysis Support")
+        st.markdown("### Drainage / aspirate")
         st.markdown("#### 💧 Drainage / Aspirate Chart")
 
         chk_drainage = st.checkbox(
@@ -6146,282 +6197,7 @@ with tab6:
                 height=80
             )
 
-        # ===== ELECTROLYTES REFERENCE =====
-
-        st.markdown("#### 🧪 Electrolytes Reference Guide Table")
-
-        st.table({
-            "Electrolyte": [
-                "Potassium (K+)",
-                "Magnesium (Mg2+)",
-                "Phosphate (PO4)",
-                "Calcium (Ca2+)"
-            ],
-            "High Risk Patient Target": [
-                "4.0 – 4.5 mmol/L",
-                "1.0 – 1.5 mmol/L",
-                "0.8 – 1.5 mmol/L",
-                "2.20 – 2.45 mmol/L"
-            ],
-            "Usual Patient Target": [
-                "3.5 – 5.0 mmol/L",
-                "0.8 – 1.0 mmol/L",
-                "0.8 – 1.5 mmol/L",
-                "2.15 – 2.45 mmol/L"
-            ]
-        })
-
-        st.markdown("---")
-
-
-        st.markdown("---")
-        # --- Section 8B: Highest Oxygen Therapy During Ward Stay / Admission ---
-        st.subheader("🫁 Highest Oxygen Therapy During Ward Stay / Admission")
-        
-        st.caption("⚡ Record highest oxygen modality, FiO2/flow rate, and duration required during ward stay or admission:")
-        col_ho1, col_ho2 = st.columns(2)
-        with col_ho1:
-            sel_max_o2 = st.selectbox(
-            "Highest Oxygen Modality Required in Ward",
-                ["Room Air", "Nasal Cannula (NC)", "Venturi Mask", "High Flow Mask (HFM)", "High Flow Nasal Cannula (HFNC)", "Non-Invasive Ventilation (NIV / BiPAP / CPAP)", "Mechanical Ventilation (EETT / Intubated)"],
-                key="sel_max_o2"
-            )
-            txt_max_fio2 = st.text_input("Highest FiO2 / Flow Rate", value="", key="txt_max_fio2", placeholder="e.g. 60%, 40L/min, 15L/min, 21%")
-            txt_o2_duration = st.text_input("Duration at Highest Oxygenation", value="", key="txt_o2_duration", placeholder="e.g. 2 days, 24 hours")
-            
-        st.markdown("**🌬️ Low-Flow Oxygen Weaning Milestone:**")
-        dt_o2_weaned = st.date_input("Date Weaned to Low-Flow O2 / Room Air", value=None, format="DD/MM/YYYY", key="dt_o2_weaned")
-        txt_o2_weaned_detail = st.text_input("Oxygen Weaning Details", value="", key="txt_o2_weaned_detail", placeholder="e.g. Weaned to NC 2L/min on 07/12/2026, maintaining SpO2 > 95%")
-
-        with col_ho2:
-            sel_o2_conc = st.selectbox("Oxygen Concentrator / Domiciliary O2 Needed on Discharge?", ["No", "Yes"], key="sel_o2_conc")
-            txt_o2_conc_dur = st.text_input("Concentrator Flow & Duration Details", value="", key="txt_o2_conc_dur", placeholder="e.g. NC 2L/min overnight, 2L/min PRN")
-
-        st.markdown("---")
-
-    with tab_w4:
-        st.subheader("🥗 Section 9: Diet, Nutrition & Enteral Calculator")
-        
-    # Height & Weight Auto-Calculator
-        c_nw1, c_nw2, c_nw3 = st.columns(3)
-    
-        with c_nw1:
-            num_pt_height_cm = st.number_input("Patient Height (cm)", min_value=100.0, max_value=250.0, value=float(st.session_state.get("num_pt_height_cm", 165.0)), step=0.5, key="num_pt_height_cm")
-        with c_nw2:
-            num_pt_weight_kg = st.number_input("Patient Actual Weight (kg)", min_value=10.0, max_value=250.0, value=float(st.session_state.get("num_pt_weight_kg", 60.0)), step=0.5, key="num_pt_actual_wt_diet")
-        with c_nw3:
-            is_female = 'f' in str(st.session_state.get('age_sex', '')).lower() or 'female' in str(st.session_state.get('age_sex', '')).lower()
-            calc_ibw = round(45.5 + 0.91 * (num_pt_height_cm - 152.4), 1) if is_female else round(50.0 + 0.91 * (num_pt_height_cm - 152.4), 1)
-            calc_abw = round(calc_ibw + 0.4 * (num_pt_weight_kg - calc_ibw), 1) if num_pt_weight_kg > calc_ibw else num_pt_weight_kg
-            st.metric("Ideal Weight (IBW)", f"{calc_ibw} kg", delta=f"Adjusted (ABW): {calc_abw} kg")
-        
-            rad_wt_basis = st.radio("Select Weight Basis for Nutritional Targets:", ["Actual Weight", "Adjusted Body Weight (ABW)", "Ideal Body Weight (IBW)"], key="rad_wt_basis")
-            sel_wt = num_pt_weight_kg if rad_wt_basis == "Actual Weight" else (calc_abw if "Adjusted" in rad_wt_basis else calc_ibw)
-
-        col_nut1, col_nut2 = st.columns(2)
-        with col_nut1:
-            txt_nut_fluid = st.text_input("Fluid Target / Balance", value="", key="txt_nut_fluid", placeholder="e.g. 1.5L / 24h or Restricted 1.2L")
-            num_nut_protein = st.number_input("Protein Target (g/kg/day)", min_value=0.4, max_value=2.5, value=1.2, step=0.1, key="num_nut_protein")
-            tot_protein = round(sel_wt * num_nut_protein, 1)
-            st.caption(f"⚡ Calculated Total Daily Protein: **{tot_protein} g/day** ({sel_wt} kg × {num_nut_protein} g/kg)")
-
-            num_nut_carbs = st.number_input("Carbohydrates Target (g/kg/day)", min_value=1.0, max_value=7.0, value=3.0, step=0.5, key="num_nut_carbs")
-            tot_carbs = round(sel_wt * num_nut_carbs, 1)
-        
-        
-        st.caption(f"⚡ Calculated Total Daily Carbs: **{tot_carbs} g/day**")
-
-        with col_nut2:
-            num_nut_fat = st.number_input("Fat Target (g/kg/day)", min_value=0.5, max_value=2.5, value=1.0, step=0.1, key="num_nut_fat")
-            tot_fat = round(sel_wt * num_nut_fat, 1)
-            
-        st.caption(f"⚡ Calculated Total Daily Fat: **{tot_fat} g/day**")
-
-        num_nut_cal = st.number_input("Calories Target (kcal/kg/day)", min_value=10.0, max_value=45.0, value=25.0, step=1.0, key="num_nut_cal")
-        tot_cal = round(sel_wt * num_nut_cal, 0)
-        st.caption(f"⚡ Calculated Total Daily Calories: **{tot_cal} kcal/day** (*70% in first 48 hrs = {round(tot_cal*0.7,0)} kcal*)")
-
-        txt_nut_remarks = st.text_input("Nutritional Plan Remarks", value="", key="txt_nut_remarks", placeholder="e.g. Enteral feeding formula Nepro HP 200ml 4 hourly, step up as tolerated")
-
-        st.markdown("**Swallowing Test / Speech Therapy (ST) Status:**")
-        sel_swallowing_test = st.selectbox("Swallowing Test / ST Status", ["Not Done", "Pass (Oral Diet Allowed)", "Failed / NPO / Speech Therapy Referral"], key="sel_swallowing_test")
-
-        st.markdown("---")
-
-        st.subheader("🩸 Glucose monitoring and glycemic mx")
-        c_dm1, c_dm2 = st.columns(2)
-        with c_dm1:
-            txt_so_dxt_target = st.text_input("Target DXT Range (mmol/L)", value="4.0 - 10.0 mmol/L", key="txt_so_dxt_target")
-            sel_dxt_freq = st.selectbox("DXT Monitoring Frequency", ["OFF", "QID", "TDS", "BD", "OD", "4 hrly", "2 hrly", "1 hrly", "hrly"], key="sel_dxt_freq")
-            sel_inpatient_glycemic_regime = st.selectbox("Inpatient Glycemic Regime", ["None / Not Required", "OHA Only", "Basal Regime", "Basal Plus", "Basal-Bolus Regime", "VRII Infusion", "Fixed Rate Insulin Infusion", "Pre-mixed Mixtard BD"], key="sel_inpatient_glycemic_regime")
-        if sel_inpatient_glycemic_regime == "Fixed Rate Insulin Infusion":
-            txt_fixed_rate_dose = st.text_input("Fixed Rate Infusion Rate / Dose", value="", key="txt_fixed_rate_dose", placeholder="e.g. Actrapid 2 units/hr fixed infusion")
-        
-        st.markdown("**1. Basal / Intermediate Insulin Selection:**")
-        c_b1, c_b2 = st.columns([1.5, 1])
-        
-        with c_b1:
-            sel_basal_type = st.selectbox("Basal Agent & Timing", ["None / Off", "SC Insulatard BD", "SC Insulatard ON", "SC Insulatard OM", "SC Glargine OM", "SC Glargine ON", "SC Glargine BD", "SC Mixtard BD", "SC Mixtard OM/ON"], key="sel_basal_type")
-        with c_b2:
-            txt_basal_dose_val = st.text_input("Basal Dosage Details", value="", key="txt_basal_dose_val", placeholder="e.g. 14 units")
-
-        st.markdown("**2. Prandial / Short-Acting Insulin Selection:**")
-        c_pr1, c_pr2 = st.columns([1.5, 1])
-        with c_pr1:
-            sel_type2_act = st.selectbox("Short-Acting Agent & Timing", ["None / Off", "SC Actrapid TDS", "SC Novorapid TDS", "SC Actrapid pre-breakfast", "SC Actrapid pre-lunch", "SC Actrapid pre-dinner", "SC Novorapid pre-breakfast", "SC Novorapid pre-lunch", "SC Novorapid pre-dinner", "As per top-up chart"], key="sel_type2_act")
-        with c_pr2:
-            txt_prandial_dose_val = st.text_input("Prandial Dosage Details", value="", key="txt_prandial_dose_val", placeholder="e.g. 6 units")
-
-        st.markdown("**3. VRII Infusion Selection:**")
-        
-        c_vr_a, c_vr_b = st.columns([1.5, 1])
-        with c_vr_a:
-            sel_vrii_action = st.selectbox("VRII Action", ["None / Off", "Cont VRII", "Increase VRII to Scale", "Reduce VRII to Scale", "Off VRII"], key="sel_vrii_action")
-        with c_vr_b:
-            txt_vrii_scale_val = st.text_input("Scale / Dosage Details", value="", key="txt_vrii_scale_val", placeholder="e.g. Scale 2 [0.05 u/kg/hr]")
-            
-            sel_discharge_glycemic_plan = st.multiselect("Long Term Glycemic Plan on Discharge", ["BIDs", "OHA Only", "Mixtard Regime", "Basal-Bolus Regime", "Diet Control Only"], key="sel_discharge_glycemic_plan")
-            txt_dis_glycemic_dose_val = st.text_input("Discharge Glycemic Dosage Details", value="", key="txt_dis_glycemic_dose_val", placeholder="e.g. Glargine 12u ON + Metformin 500mg")
-
-                                                      
-        # ===== DXT TOP-UP CHART =====
-
-        st.markdown("### 💉 DXT Top-Up Chart")
-
-        sel_rapid_insulin = st.selectbox(
-            "Insulin Type",
-            ["SC Actrapid", "SC Novorapid"],
-            key="sel_dxt_insulin"
-        )
-
-        sel_dxt_chart = st.selectbox(
-            "Chart Type",
-            ["Chart 1", "Chart 2", "Custom"],
-            key="sel_dxt_chart"
-        )
-
-        dxt_summary = ""
-
-        # ===== CHART 1 =====
-        if sel_dxt_chart == "Chart 1":
-
-            st.markdown("#### Chart 1")
-
-            c1, c2 = st.columns(2)
-
-            with c1:
-                dxt_c1_a = st.number_input(
-                    "8 - 12 mmol/L",
-                    min_value=0,
-                    max_value=50,
-                    value=0,
-                    key="dxt_c1_a"
-                )
-
-                dxt_c1_b = st.number_input(
-                    "12.1 - 16 mmol/L",
-                    min_value=0,
-                    max_value=50,
-                    value=6,
-                    key="dxt_c1_b"
-                )
-
-            with c2:
-                dxt_c1_c = st.number_input(
-                    "16.1 - 20 mmol/L",
-                    min_value=0,
-                    max_value=50,
-                    value=8,
-                    key="dxt_c1_c"
-                )
-
-                dxt_c1_d = st.number_input(
-                    "20.1 - 24 mmol/L",
-                    min_value=0,
-                    max_value=50,
-                    value=10,
-                    key="dxt_c1_d"
-                )
-
-            st.warning(">24 mmol/L : Inform MO")
-
-            dxt_summary = (
-                f"{sel_rapid_insulin} - Chart 1\n"
-                f"8 - 12 mmol/L: {dxt_c1_a} units\n"
-                f"12.1 - 16 mmol/L: {dxt_c1_b} units\n"
-                f"16.1 - 20 mmol/L: {dxt_c1_c} units\n"
-                f"20.1 - 24 mmol/L: {dxt_c1_d} units\n"
-                ">24 mmol/L: Inform MO"
-            )
-
-        # ===== CHART 2 =====
-        elif sel_dxt_chart == "Chart 2":
-
-            st.markdown("#### Chart 2")
-
-            dxt_c2_a = st.number_input(
-                "8 - 14 mmol/L",
-                min_value=0,
-                max_value=50,
-                value=4,
-                key="dxt_c2_a"
-            )
-
-            dxt_c2_b = st.number_input(
-                "14.1 - 20 mmol/L",
-                min_value=0,
-                max_value=50,
-                value=6,
-                key="dxt_c2_b"
-            )
-
-            dxt_c2_c = st.number_input(
-                "20.1 - 24 mmol/L",
-                min_value=0,
-                max_value=50,
-                value=8,
-                key="dxt_c2_c"
-            )
-
-            st.warning(">24 mmol/L : Inform MO")
-
-            dxt_summary = (
-                f"{sel_rapid_insulin} - Chart 2\n"
-                f"8 - 14 mmol/L: {dxt_c2_a} units\n"
-                f"14.1 - 20 mmol/L: {dxt_c2_b} units\n"
-                f"20.1 - 24 mmol/L: {dxt_c2_c} units\n"
-                ">24 mmol/L: Inform MO"
-            )
-
-        # ===== CUSTOM CHART =====
-        elif sel_dxt_chart == "Custom":
-
-            st.markdown("#### Custom DXT Top-Up Chart")
-
-            txt_dxt_custom = st.text_area(
-                "Custom DXT Top-Up Chart",
-                key="txt_dxt_custom",
-                height=120
-            )
-
-            dxt_summary = (
-                f"{sel_rapid_insulin} - Custom Chart\n"
-                f"{txt_dxt_custom.strip() or 'Not specified'}"
-            )
-
-                                                      
-                                                                            
-        if sel_inpatient_glycemic_regime == "VRII Infusion":
-            col_vr1, col_vr2 = st.columns(2)
-            with col_vr1:
-                sel_vrii_scale = st.selectbox("VRII Scale (1–8 / Custom)", ["Scale 1", "Scale 2", "Scale 3", "Scale 4", "Scale 5", "Scale 6", "Scale 7", "Scale 8", "Custom Scale"], key="sel_vrii_scale")
-                st.caption("⚡ **Fixed VRII Scale Unit**: `units/kg/hr` + Basal Insulin")
-            with col_vr2:
-                txt_vrii_custom_regime = st.text_input("Custom VRII Regime / Adjustment Details", value="", key="txt_vrii_custom_regime", placeholder="e.g. Start VRII Scale 2 at 0.05 u/kg/hr, top-up Glargine 12u ON")
-            
-                txt_vrii_remarks = st.text_input("VRII / Glycemic Adjustment Remarks", value="", key="txt_vrii_remarks", placeholder="e.g. Adjust VRII scale if DXT > 14 mmol/L persistently")
-
-        st.markdown("---")
+        st.text_area("Drainage section remarks", key="proc_drainage_section_remarks")
 
         # --- Section 10: Renal Replacement Therapy (RRT) & Dialysis ---
         st.subheader("🩸 Section 10: Renal Replacement Therapy (RRT) & Dialysis")
@@ -6457,6 +6233,7 @@ with tab6:
 
             txt_sec10_others = st.text_input("Section 10 Dialysis Remarks / Additional RRT Notes", value="", key="txt_sec10_others")
 
+        st.text_area("Procedures / dialysis section remarks", key="proc_dialysis_section_remarks")
         st.markdown("---")
 
         # ===== SECTION 11: INPATIENT PROCEDURES =====
@@ -6660,8 +6437,344 @@ with tab6:
 
         st.markdown("---")
 
+        with tab_w4:
+            
+            st.subheader("🥗 Section 9: Diet, Nutrition, Fluid & Electrolytes Management ")
+            
+            st.subheader("💧 Section 7: Fluid & Electrolytes Management")
+            
+            sel_iv_fluid_given = st.selectbox("IV Fluid Given in Ward?", ["No", "Yes"], key="sel_iv_fluid_given")
+            
+            if sel_iv_fluid_given == "Yes":
+                col_f1, col_f2 = st.columns(2)
+                
+                with col_f1:
+                    sel_fluid_type = st.selectbox("Type of Drip / IV Fluid", ["Nil / None", "NS 0.9%", "Half Saline (0.45% Saline)", "1/4 Saline", "D5W", "D10W", "Sterofundin", "Plasmalyte", "Albumin 20%", "NSD5", "NSD10", "D5HS", "D5 1/4 Saline", "D10HS", "D10 1/4 Saline", "D20%"], key="sel_fluid_type")
+                    dt_off_drip = st.date_input("Date Off Drip / Discontinued", value=None, format="DD/MM/YYYY", key="dt_off_drip")
+                    txt_ivd_regime = st.text_input("Fluid Infusion Rate & Regime", value="", key="txt_ivd_regime", placeholder="e.g. 80 mL/hr continuous, Plasmalyte 500 mL over 4 hours")
+                    txt_fluid_bolus = st.text_input("Fluid Bolus Administered", value="", key="txt_fluid_bolus", placeholder="e.g. Plasmalyte 250 mL STAT, NS 500 mL bolus over 30 min")
 
-     # ===== SECTION 12: RESUSCITATION STATUS =====
+                with col_f2:
+                    mult_fluid_target = st.multiselect("Fluid Strategy Target (Select all that apply)", ["Nil / None", "Aim Positive", "Aim Neutral", "Aim Negative", "Slow decongestion", "Rapid decongestion", "Decongest when perfusion better"], default=["Aim Neutral"], key="mult_fluid_target")
+                    txt_fluid_vol_target = st.text_input("Target Net Fluid Volume (mL)", value="", key="txt_fluid_vol_target", placeholder="e.g. Net -500 mL/24h, Neutral balance (0 mL/24h)")
+                    txt_fluid_mgmt_plan = st.text_area("Fluid Management Plan & Remarks", value="", key="txt_fluid_mgmt_plan", placeholder="e.g. Step down IV Frusemide 40mg BD, restrict oral fluid 1.5L/
+
+        # ===== ELECTROLYTES REFERENCE =====
+
+        st.markdown("#### 🧪 Electrolytes Reference Guide Table")
+
+        st.table({
+            "Electrolyte": [
+                "Potassium (K+)",
+                "Magnesium (Mg2+)",
+                "Phosphate (PO4)",
+                "Calcium (Ca2+)"
+            ],
+            "High Risk Patient Target": [
+                "4.0 – 4.5 mmol/L",
+                "1.0 – 1.5 mmol/L",
+                "0.8 – 1.5 mmol/L",
+                "2.20 – 2.45 mmol/L"
+            ],
+            "Usual Patient Target": [
+                "3.5 – 5.0 mmol/L",
+                "0.8 – 1.0 mmol/L",
+                "0.8 – 1.5 mmol/L",
+                "2.15 – 2.45 mmol/L"
+            ]
+        })
+
+        st.markdown("---")
+
+        
+    # Height & Weight Auto-Calculator
+                        
+        c_nw1, c_nw2, c_nw3 = st.columns(3)
+                                                       
+        with c_nw1:
+            num_pt_height_cm = st.number_input("Patient Height (cm)", min_value=100.0, max_value=250.0, value=float(st.session_state.get("num_pt_height_cm", 165.0)), step=0.5, key="num_pt_height_cm")
+        with c_nw2:
+            num_pt_weight_kg = st.number_input("Patient Actual Weight (kg)", min_value=10.0, max_value=250.0, value=float(st.session_state.get("num_pt_weight_kg", 60.0)), step=0.5, key="num_pt_actual_wt_diet")
+        with c_nw3:
+            is_female = 'f' in str(st.session_state.get('age_sex', '')).lower() or 'female' in str(st.session_state.get('age_sex', '')).lower()
+            calc_ibw = round(45.5 + 0.91 * (num_pt_height_cm - 152.4), 1) if is_female else round(50.0 + 0.91 * (num_pt_height_cm - 152.4), 1)
+            calc_abw = round(calc_ibw + 0.4 * (num_pt_weight_kg - calc_ibw), 1) if num_pt_weight_kg > calc_ibw else num_pt_weight_kg
+            st.metric("Ideal Weight (IBW)", f"{calc_ibw} kg", delta=f"Adjusted (ABW): {calc_abw} kg")
+        
+            rad_wt_basis = st.radio("Select Weight Basis for Nutritional Targets:", ["Actual Weight", "Adjusted Body Weight (ABW)", "Ideal Body Weight (IBW)"], key="rad_wt_basis")
+            sel_wt = num_pt_weight_kg if rad_wt_basis == "Actual Weight" else (calc_abw if "Adjusted" in rad_wt_basis else calc_ibw)
+
+        col_nut1, col_nut2 = st.columns(2)
+        with col_nut1:
+            txt_nut_fluid = st.text_input("Fluid Target / Balance", value="", key="txt_nut_fluid", placeholder="e.g. 1.5L / 24h or Restricted 1.2L")
+            num_nut_protein = st.number_input("Protein Target (g/kg/day)", min_value=0.4, max_value=2.5, value=1.2, step=0.1, key="num_nut_protein")
+            tot_protein = round(sel_wt * num_nut_protein, 1)
+            st.caption(f"⚡ Calculated Total Daily Protein: **{tot_protein} g/day** ({sel_wt} kg × {num_nut_protein} g/kg)")
+
+            num_nut_carbs = st.number_input("Carbohydrates Target (g/kg/day)", min_value=1.0, max_value=7.0, value=3.0, step=0.5, key="num_nut_carbs")
+            tot_carbs = round(sel_wt * num_nut_carbs, 1)
+        
+        
+        st.caption(f"⚡ Calculated Total Daily Carbs: **{tot_carbs} g/day**")
+
+        with col_nut2:
+            num_nut_fat = st.number_input("Fat Target (g/kg/day)", min_value=0.5, max_value=2.5, value=1.0, step=0.1, key="num_nut_fat")
+            tot_fat = round(sel_wt * num_nut_fat, 1)
+            
+        st.caption(f"⚡ Calculated Total Daily Fat: **{tot_fat} g/day**")
+
+        num_nut_cal = st.number_input("Calories Target (kcal/kg/day)", min_value=10.0, max_value=45.0, value=25.0, step=1.0, key="num_nut_cal")
+        tot_cal = round(sel_wt * num_nut_cal, 0)
+        st.caption(f"⚡ Calculated Total Daily Calories: **{tot_cal} kcal/day** (*70% in first 48 hrs = {round(tot_cal*0.7,0)} kcal*)")
+
+        txt_nut_remarks = st.text_input("Nutritional Plan Remarks", value="", key="txt_nut_remarks", placeholder="e.g. Enteral feeding formula Nepro HP 200ml 4 hourly, step up as tolerated")
+
+        st.markdown("**Swallowing Test / Speech Therapy (ST) Status:**")
+        sel_swallowing_test = st.selectbox("Swallowing Test / ST Status", ["Not Done", "Pass (Oral Diet Allowed)", "Failed / NPO / Speech Therapy Referral"], key="sel_swallowing_test")
+
+        st.markdown("---")
+        
+
+         # ===== TAB 5: WARD GENERAL MANAGEMENT =====
+
+    with tab_w5:
+        st.subheader("Ward General Care")
+        
+        st.subheader(
+            "🧪 Planned Repeat Investigations & Structured Management Plan")
+
+        st.caption(
+            "⚡ Specify planned repeat laboratory tests, "
+            "imaging and management goals before ward rounds:")
+
+        col_plan_a, col_plan_b = st.columns(2)
+
+        with col_plan_a:
+
+            st.markdown(
+                "**🧪 Planned Repeat Laboratory Investigations**")
+            
+            dt_plan_ix_date_1 = st.date_input(
+                "Target Date for Repeat Labs #1",
+                value=None,
+                format="DD/MM/YYYY",
+                key="dt_plan_ix_date_1")
+
+            mult_plan_ix_1 = st.multiselect(
+                "Select Labs to Repeat #1",
+                [
+                    "FBC",
+                    "RP (Urea / Creat / Electrolytes)",
+                    "Calcium",
+                    "Magnesium",
+                    "Phosphate",
+                    "Coagulation Profile (PT/aPTT/INR)",
+                    "LFT",
+                    "ABG",
+                    "VBG",
+                    "Lactate",
+                    "CRP",
+                    "Blood C&S",
+                    "Urine C&S",
+                    "Sputum C&S"
+                ],
+                key="mult_plan_ix_1")
+
+            dt_plan_ix_date_2 = st.date_input("Target Date for Repeat Labs #2", value=None, format="DD/MM/YYYY", key="dt_plan_ix_date_2")
+            mult_plan_ix_2 = st.multiselect("Select Labs to Repeat #2", ["FBC", "RP (Urea / Creat / Electrolytes)", "Calcium", "Magnesium", "Phosphate", "Coagulation Profile (PT/aPTT/INR)", "LFT", "ABG", "VBG", "Lactate", "CRP", "Blood C&S", "Urine C&S", "Sputum C&S"], key="mult_plan_ix_2")
+            txt_plan_ix_special = st.text_input("Special Tests / Remarks", value="", key="txt_plan_ix_special", placeholder="e.g. Trop I, ProBNP, TFT, Serum Cortisol, ANA, C3/C4, RF")
+            st.text_input("Repeat Labs", key="txt_rpt_labs")
+            st.date_input("Repeat Labs Date", key="dt_rpt_labs")
+
+            st.markdown("**🖼️ Planned Repeat Imaging**")
+            dt_plan_img_date_1 = st.date_input("Target Date for Imaging #1", value=None, format="DD/MM/YYYY", key="dt_plan_img_date_1")
+            mult_plan_img_1 = st.multiselect("Select Imaging to Obtain #1", ["CXR", "CT Brain", "CECT Thorax", "CECT TAP", "CTPA", "CECT Brain", "USG KUB", "USG Abdomen"], key="mult_plan_img_1")
+
+            dt_plan_img_date_2 = st.date_input("Target Date for Imaging #2", value=None, format="DD/MM/YYYY", key="dt_plan_img_date_2")
+            mult_plan_img_2 = st.multiselect("Select Imaging to Obtain #2", ["CXR", "CT Brain", "CECT Thorax", "CECT TAP", "CTPA", "CECT Brain", "USG KUB", "USG Abdomen"], key="mult_plan_img_2")
+            txt_plan_img_remarks = st.text_input("Imaging Remarks / Urgency", value="", key="txt_plan_img_remarks", placeholder="e.g. Rule out pulmonary embolism, compare with prior CT")
+            st.text_input("Other Repeat Imaging",
+            key="txt_rpt_imaging"
+            )
+            st.date_input(
+            "Repeat Imaging Date",
+            key="dt_rpt_imaging")
+
+
+        st.subheader("🩸 Glycemic Management")
+        c_dm1, c_dm2 = st.columns(2)
+        with c_dm1:
+            txt_so_dxt_target = st.text_input("Target DXT Range (mmol/L)", value="4.0 - 10.0 mmol/L", key="txt_so_dxt_target")
+            sel_dxt_freq = st.selectbox("DXT Monitoring Frequency", ["OFF", "QID", "TDS", "BD", "OD", "4 hrly", "2 hrly", "1 hrly", "hrly"], key="sel_dxt_freq")
+            sel_inpatient_glycemic_regime = st.selectbox("Inpatient Glycemic Regime", ["None / Not Required", "OHA Only", "Basal Regime", "Basal Plus", "Basal-Bolus Regime", "VRII Infusion", "Fixed Rate Insulin Infusion", "Pre-mixed Mixtard BD"], key="sel_inpatient_glycemic_regime")
+        if sel_inpatient_glycemic_regime == "Fixed Rate Insulin Infusion":
+            txt_fixed_rate_dose = st.text_input("Fixed Rate Infusion Rate / Dose", value="", key="txt_fixed_rate_dose", placeholder="e.g. Actrapid 2 units/hr fixed infusion")
+        
+        st.markdown("**1. Basal / Intermediate Insulin Selection:**")
+        c_b1, c_b2 = st.columns([1.5, 1])
+        
+        with c_b1:
+            sel_basal_type = st.selectbox("Basal Agent & Timing", ["None / Off", "SC Insulatard BD", "SC Insulatard ON", "SC Insulatard OM", "SC Glargine OM", "SC Glargine ON", "SC Glargine BD", "SC Mixtard BD", "SC Mixtard OM/ON"], key="sel_basal_type")
+        with c_b2:
+            txt_basal_dose_val = st.text_input("Basal Dosage Details", value="", key="txt_basal_dose_val", placeholder="e.g. 14 units")
+
+        st.markdown("**2. Prandial / Short-Acting Insulin Selection:**")
+        c_pr1, c_pr2 = st.columns([1.5, 1])
+        with c_pr1:
+            sel_type2_act = st.selectbox("Short-Acting Agent & Timing", ["None / Off", "SC Actrapid TDS", "SC Novorapid TDS", "SC Actrapid pre-breakfast", "SC Actrapid pre-lunch", "SC Actrapid pre-dinner", "SC Novorapid pre-breakfast", "SC Novorapid pre-lunch", "SC Novorapid pre-dinner", "As per top-up chart"], key="sel_type2_act")
+        with c_pr2:
+            txt_prandial_dose_val = st.text_input("Prandial Dosage Details", value="", key="txt_prandial_dose_val", placeholder="e.g. 6 units")
+
+        st.markdown("**3. VRII Infusion Selection:**")
+        
+        c_vr_a, c_vr_b = st.columns([1.5, 1])
+        with c_vr_a:
+            sel_vrii_action = st.selectbox("VRII Action", ["None / Off", "Cont VRII", "Increase VRII to Scale", "Reduce VRII to Scale", "Off VRII"], key="sel_vrii_action")
+        with c_vr_b:
+            txt_vrii_scale_val = st.text_input("Scale / Dosage Details", value="", key="txt_vrii_scale_val", placeholder="e.g. Scale 2 [0.05 u/kg/hr]")
+            
+            sel_discharge_glycemic_plan = st.multiselect("Long Term Glycemic Plan on Discharge", ["BIDs", "OHA Only", "Mixtard Regime", "Basal-Bolus Regime", "Diet Control Only"], key="sel_discharge_glycemic_plan")
+            txt_dis_glycemic_dose_val = st.text_input("Discharge Glycemic Dosage Details", value="", key="txt_dis_glycemic_dose_val", placeholder="e.g. Glargine 12u ON + Metformin 500mg")
+
+                                                      
+        # ===== DXT TOP-UP CHART =====
+
+        st.markdown("### 💉 DXT Top-Up Chart")
+
+        sel_rapid_insulin = st.selectbox(
+            "Insulin Type",
+            ["SC Actrapid", "SC Novorapid"],
+            key="sel_dxt_insulin"
+        )
+
+        sel_dxt_chart = st.selectbox(
+            "Chart Type",
+            ["Chart 1", "Chart 2", "Custom"],
+            key="sel_dxt_chart"
+        )
+
+        dxt_summary = ""
+
+        # ===== CHART 1 =====
+        if sel_dxt_chart == "Chart 1":
+
+            st.markdown("#### Chart 1")
+
+            c1, c2 = st.columns(2)
+
+            with c1:
+                dxt_c1_a = st.number_input(
+                    "8 - 12 mmol/L",
+                    min_value=0,
+                    max_value=50,
+                    value=0,
+                    key="dxt_c1_a"
+                )
+
+                dxt_c1_b = st.number_input(
+                    "12.1 - 16 mmol/L",
+                    min_value=0,
+                    max_value=50,
+                    value=6,
+                    key="dxt_c1_b"
+                )
+
+            with c2:
+                dxt_c1_c = st.number_input(
+                    "16.1 - 20 mmol/L",
+                    min_value=0,
+                    max_value=50,
+                    value=8,
+                    key="dxt_c1_c"
+                )
+
+                dxt_c1_d = st.number_input(
+                    "20.1 - 24 mmol/L",
+                    min_value=0,
+                    max_value=50,
+                    value=10,
+                    key="dxt_c1_d"
+                )
+
+            st.warning(">24 mmol/L : Inform MO")
+
+            dxt_summary = (
+                f"{sel_rapid_insulin} - Chart 1\n"
+                f"8 - 12 mmol/L: {dxt_c1_a} units\n"
+                f"12.1 - 16 mmol/L: {dxt_c1_b} units\n"
+                f"16.1 - 20 mmol/L: {dxt_c1_c} units\n"
+                f"20.1 - 24 mmol/L: {dxt_c1_d} units\n"
+                ">24 mmol/L: Inform MO"
+            )
+
+        # ===== CHART 2 =====
+        elif sel_dxt_chart == "Chart 2":
+
+            st.markdown("#### Chart 2")
+
+            dxt_c2_a = st.number_input(
+                "8 - 14 mmol/L",
+                min_value=0,
+                max_value=50,
+                value=4,
+                key="dxt_c2_a"
+            )
+
+            dxt_c2_b = st.number_input(
+                "14.1 - 20 mmol/L",
+                min_value=0,
+                max_value=50,
+                value=6,
+                key="dxt_c2_b"
+            )
+
+            dxt_c2_c = st.number_input(
+                "20.1 - 24 mmol/L",
+                min_value=0,
+                max_value=50,
+                value=8,
+                key="dxt_c2_c"
+            )
+
+            st.warning(">24 mmol/L : Inform MO")
+
+            dxt_summary = (
+                f"{sel_rapid_insulin} - Chart 2\n"
+                f"8 - 14 mmol/L: {dxt_c2_a} units\n"
+                f"14.1 - 20 mmol/L: {dxt_c2_b} units\n"
+                f"20.1 - 24 mmol/L: {dxt_c2_c} units\n"
+                ">24 mmol/L: Inform MO")
+
+        # ===== CUSTOM CHART =====
+        elif sel_dxt_chart == "Custom":
+
+            st.markdown("#### Custom DXT Top-Up Chart")
+
+            txt_dxt_custom = st.text_area(
+                "Custom DXT Top-Up Chart",
+                key="txt_dxt_custom",
+                height=120)
+
+            dxt_summary = (
+                f"{sel_rapid_insulin} - Custom Chart\n"
+                f"{txt_dxt_custom.strip() or 'Not specified'}")
+                                       
+                                                                            
+        if sel_inpatient_glycemic_regime == "VRII Infusion":
+            col_vr1, col_vr2 = st.columns(2)
+            with col_vr1:
+                sel_vrii_scale = st.selectbox("VRII Scale (1–8 / Custom)", ["Scale 1", "Scale 2", "Scale 3", "Scale 4", "Scale 5", "Scale 6", "Scale 7", "Scale 8", "Custom Scale"], key="sel_vrii_scale")
+                st.caption("⚡ **Fixed VRII Scale Unit**: `units/kg/hr` + Basal Insulin")
+            with col_vr2:
+                txt_vrii_custom_regime = st.text_input("Custom VRII Regime / Adjustment Details", value="", key="txt_vrii_custom_regime", placeholder="e.g. Start VRII Scale 2 at 0.05 u/kg/hr, top-up Glargine 12u ON")
+            
+                txt_vrii_remarks = st.text_input("VRII / Glycemic Adjustment Remarks", value="", key="txt_vrii_remarks", placeholder="e.g. Adjust VRII scale if DXT > 14 mmol/L persistently")
+
+
+        st.markdown("---")
+
+
+        # ===== SECTION 12: RESUSCITATION STATUS =====
 
         st.subheader(
             "📜 Section 12: Resuscitation Status Recommended by Medical Team"
@@ -6715,6 +6828,12 @@ with tab6:
 
         with col_res2:
 
+            st.caption("6) Family / Caretaker Communication & Direction of Care:")
+        
+        mult_family_comm = st.multiselect("Family Communication Goals", ["Get family expectations", "Update family on clinical progress", "Explain & inform family medical team recommendations"], key="mult_family_comm")
+        txt_family_notes = st.text_input("Family Communication Notes", value="", key="txt_family_notes")
+
+
             txt_resus_discussion = st.text_area(
                 "Family Discussion Notes & Ceiling of Care Remarks",
                 value="",
@@ -6729,192 +6848,38 @@ with tab6:
             placeholder="e.g. Next-of-kin contact and additional directives"
         )
 
+        
+        st.markdown("---")
+        # --- Section 8B: Highest Oxygen Therapy During Ward Stay / Admission ---
+        st.subheader("🫁 Highest Oxygen Therapy During Ward Stay / Admission")
+        
+        st.caption("⚡ Record highest oxygen modality, FiO2/flow rate, and duration required during ward stay or admission:")
+        col_ho1, col_ho2 = st.columns(2)
+        with col_ho1:
+            sel_max_o2 = st.selectbox(
+            "Highest Oxygen Modality Required in Ward",
+                ["Room Air", "Nasal Cannula (NC)", "Venturi Mask", "High Flow Mask (HFM)", "High Flow Nasal Cannula (HFNC)", "Non-Invasive Ventilation (NIV / BiPAP / CPAP)", "Mechanical Ventilation (EETT / Intubated)"],
+                key="sel_max_o2"
+            )
+            txt_max_fio2 = st.text_input("Highest FiO2 / Flow Rate", value="", key="txt_max_fio2", placeholder="e.g. 60%, 40L/min, 15L/min, 21%")
+            txt_o2_duration = st.text_input("Duration at Highest Oxygenation", value="", key="txt_o2_duration", placeholder="e.g. 2 days, 24 hours")
+            
+        st.markdown("**🌬️ Low-Flow Oxygen Weaning Milestone:**")
+        dt_o2_weaned = st.date_input("Date Weaned to Low-Flow O2 / Room Air", value=None, format="DD/MM/YYYY", key="dt_o2_weaned")
+        txt_o2_weaned_detail = st.text_input("Oxygen Weaning Details", value="", key="txt_o2_weaned_detail", placeholder="e.g. Weaned to NC 2L/min on 07/12/2026, maintaining SpO2 > 95%")
+
+        with col_ho2:
+            sel_o2_conc = st.selectbox("Oxygen Concentrator / Domiciliary O2 Needed on Discharge?", ["No", "Yes"], key="sel_o2_conc")
+            txt_o2_conc_dur = st.text_input("Concentrator Flow & Duration Details", value="", key="txt_o2_conc_dur", placeholder="e.g. NC 2L/min overnight, 2L/min PRN")
+
         st.markdown("---")
 
 
-    # ===== TAB 5: WARD ROUND MANAGEMENT =====
-
-    with tab_w5:
-        st.subheader(
-            "🧪 Planned Repeat Investigations & Structured Management Plan"
-        )
-
-        st.caption(
-            "⚡ Specify planned repeat laboratory tests, "
-            "imaging and management goals before ward rounds:"
-        )
-
-        col_plan_a, col_plan_b = st.columns(2)
-
-        with col_plan_a:
-
-            st.markdown(
-                "**🧪 Planned Repeat Laboratory Investigations**"
-            )
-            
-            dt_plan_ix_date_1 = st.date_input(
-                "Target Date for Repeat Labs #1",
-                value=None,
-                format="DD/MM/YYYY",
-                key="dt_plan_ix_date_1"
-            )
-
-            mult_plan_ix_1 = st.multiselect(
-                "Select Labs to Repeat #1",
-                [
-                    "FBC",
-                    "RP (Urea / Creat / Electrolytes)",
-                    "Calcium",
-                    "Magnesium",
-                    "Phosphate",
-                    "Coagulation Profile (PT/aPTT/INR)",
-                    "LFT",
-                    "ABG",
-                    "VBG",
-                    "Lactate",
-                    "CRP",
-                    "Blood C&S",
-                    "Urine C&S",
-                    "Sputum C&S"
-                ],
-                key="mult_plan_ix_1"
-            )
-
-
-            dt_plan_ix_date_2 = st.date_input("Target Date for Repeat Labs #2", value=None, format="DD/MM/YYYY", key="dt_plan_ix_date_2")
-            mult_plan_ix_2 = st.multiselect("Select Labs to Repeat #2", ["FBC", "RP (Urea / Creat / Electrolytes)", "Calcium", "Magnesium", "Phosphate", "Coagulation Profile (PT/aPTT/INR)", "LFT", "ABG", "VBG", "Lactate", "CRP", "Blood C&S", "Urine C&S", "Sputum C&S"], key="mult_plan_ix_2")
-            txt_plan_ix_special = st.text_input("Special Tests / Remarks", value="", key="txt_plan_ix_special", placeholder="e.g. Trop I, ProBNP, TFT, Serum Cortisol, ANA, C3/C4, RF")
-            st.text_input("Repeat Labs", key="txt_rpt_labs")
-            st.date_input("Repeat Labs Date", key="dt_rpt_labs")
-
-            st.markdown("**🖼️ Planned Repeat Imaging**")
-            dt_plan_img_date_1 = st.date_input("Target Date for Imaging #1", value=None, format="DD/MM/YYYY", key="dt_plan_img_date_1")
-            mult_plan_img_1 = st.multiselect("Select Imaging to Obtain #1", ["CXR", "CT Brain", "CECT Thorax", "CECT TAP", "CTPA", "CECT Brain", "USG KUB", "USG Abdomen"], key="mult_plan_img_1")
-
-            dt_plan_img_date_2 = st.date_input("Target Date for Imaging #2", value=None, format="DD/MM/YYYY", key="dt_plan_img_date_2")
-            mult_plan_img_2 = st.multiselect("Select Imaging to Obtain #2", ["CXR", "CT Brain", "CECT Thorax", "CECT TAP", "CTPA", "CECT Brain", "USG KUB", "USG Abdomen"], key="mult_plan_img_2")
-            txt_plan_img_remarks = st.text_input("Imaging Remarks / Urgency", value="", key="txt_plan_img_remarks", placeholder="e.g. Rule out pulmonary embolism, compare with prior CT")
-            st.text_input("Other Repeat Imaging",
-            key="txt_rpt_imaging"
-            )
-            st.date_input(
-            "Repeat Imaging Date",
-            key="dt_rpt_imaging")
-
+   
         with col_plan_b:
 
-            st.markdown("### 📋 Ward Round Management")
-        st.caption("2) Circulatory & CVS (Inotropes & MAP):")
         
-        sel_plan_ino_action = st.selectbox("Inotropic Support Action", ["Keep Same", "Up", "Reduce", "Off"], key="sel_plan_ino_action")
-        txt_plan_ino_type = st.text_input("Inotrope Type / Agent(s)", value="", key="txt_plan_ino_type", placeholder="e.g. IV Noradrenaline / Dobutamine")
-        c_ino_init, c_ino_final = st.columns(2)
         
-        with c_ino_init:
-            txt_plan_ino_init_dose = st.text_input("Initial Dose & Infusion Rate", value="", key="txt_plan_ino_init_dose", placeholder="e.g. Noradrenaline 0.1 mcg/kg/min (8 mL/hr)")
-            txt_plan_ino_pre_vitals = st.text_input("Pre-Adjustment Vitals (MAP, BP, HR, CRT)", value="", key="txt_plan_ino_pre_vitals", placeholder="e.g. MAP 58, BP 88/42, HR 110, CRT 3s")
-        
-        with c_ino_final:
-            txt_plan_ino_final_dose = st.text_input("Final Dose After Adjustment", value="", key="txt_plan_ino_final_dose", placeholder="e.g. Noradrenaline 0.05 mcg/kg/min (4 mL/hr)")
-            txt_plan_ino_post_vitals = st.text_input("Post-Adjustment Vitals (MAP, BP, HR, CRT)", value="", key="txt_plan_ino_post_vitals", placeholder="e.g. MAP 68, BP 115/72, HR 86, CRT 1.5s")
-            txt_plan_ino_notes = st.text_input("Inotropic Plan / Titration Remarks", value="", key="txt_plan_ino_notes", placeholder="e.g. Wean off if MAP > 65 mmHg persistently")
-            num_plan_target_map = st.number_input("Target MAP (mmHg)", min_value=0.0, max_value=120.0, value=65.0, step=5.0, key="num_plan_target_map")
-            num_plan_target_dbp = st.number_input("Target DBP (mmHg)", min_value=0.0, max_value=120.0, value=50.0, step=5.0, key="num_plan_target_dbp")
-
-        chk_arrhythmia_plan = st.checkbox(
-            "3) Cardiac Arrhythmia Management Required",
-            key="chk_arrhythmia_plan"
-        )
-
-        if chk_arrhythmia_plan:
-
-            c_ar1, c_ar2 = st.columns(2)
-
-            with c_ar1:
-                sel_plan_digoxin = st.selectbox(
-                    "IV Digoxin Dose",
-                    [
-                        "None",
-                        "0.0625 mg STAT bolus",
-                        "0.125 mg STAT bolus",
-                        "0.25 mg STAT bolus",
-                        "0.5 mg STAT bolus"
-                    ],
-                    key="sel_plan_digoxin"
-                )
-
-                sel_plan_amiodarone = st.selectbox(
-                    "IV Amiodarone (Max 1.2g/day)",
-                    [
-                        "None",
-                        "150 mg STAT bolus",
-                        "300 mg STAT bolus over 10 min",
-                        "150 mg over 1 hr infusion",
-                        "300 mg over 1 hr infusion",
-                        "600 mg over 23 hr infusion",
-                        "900 mg over 23 hr infusion"
-                    ],
-                    key="sel_plan_amiodarone"
-                )
-
-            with c_ar2:
-                sel_plan_verapamil = st.selectbox(
-                    "IV Verapamil",
-                    [
-                        "None",
-                        "2.5-5 mg PRN STAT",
-                        "Regular dose 40-80mg TDS"
-                    ],
-                    key="sel_plan_verapamil"
-                )
-
-                txt_cardioversion = st.text_input(
-                    "Cardioversion / Rate Control Notes",
-                    value="",
-                    key="txt_cardioversion"
-                )
-
-                txt_plan_arrhythmia_custom = st.text_input(
-                    "Arrhythmia Custom Remarks / Notes",
-                    value="",
-                    key="txt_plan_arrhythmia_custom"
-                )
-
-        st.caption("4) Fluid Management Strategy:")
-        
-        rad_fluid_goal = st.radio("Fluid Goal", ["Decongestion", "Fluid Maintenance"], horizontal=True, key="rad_fluid_goal")
-        sel_plan_decongest_method = st.selectbox("Decongestion Method", ["Slow decongest", "Fast decongest", "Decongest when perfusion better later", "Not for decongestion"], key="sel_plan_decongest_method")
-        txt_plan_fluid_bolus_maint = st.text_input("Fluid Bolus or Maintenance Details", value="", key="txt_plan_fluid_bolus_maint", placeholder="e.g. Plasmalyte 500 mL STAT OR Normal Saline 1L / 24h maintenance")
-        mult_plan_diuretics = st.multiselect("Diuretics Selection", ["IV Frusemide", "Oral Frusemide", "Oral Spironolactone", "Oral HCTZ", "Oral Acetazolamide", "IV Acetazolamide", "Oral Bumetanide"], key="mult_plan_diuretics")
-        txt_plan_diuretics_dose = st.text_input("Diuretics Dose & Titration Schedule", value="", key="txt_plan_diuretics_dose", placeholder="e.g. IV Frusemide 40mg BD + Oral Spironolactone 25mg OD")
-        txt_plan_fluid_custom = st.text_input("Fluid Management Remarks", value="", key="txt_plan_fluid_custom")
-
-        st.caption("5) Glycemic Management:")
-        
-        cur_glyc_reg = st.session_state.get('sel_inpatient_glycemic_regime', 'OHA Only')
-        st.info(f"**Current Inpatient Glycemic Regime:** `{cur_glyc_reg}`")
-        sel_plan_glycemic_action = st.selectbox("Glycemic / Insulin Action", ["None / Not Required", "Keep same scale / Cont same regime", "Increase VRII to Scale...", "Reduce VRII to Scale...", "Off VRII", "Increase SC Insulin", "Reduce SC Insulin", "Off Insulin / Diet Only"], key="sel_plan_glycemic_action")
-        txt_plan_glycemic_dose = st.text_input("Glycemic / Insulin Target Dose Details", value="", key="txt_plan_glycemic_dose", placeholder="e.g. Increase Glargine to 16u ON, Actrapid 6u TDS")
-        txt_plan_dm_custom = st.text_input("Glycemic Management Remarks", value="", key="txt_plan_dm_custom")
-
-        st.caption("6) Family / Caretaker Communication & Direction of Care:")
-        
-        mult_family_comm = st.multiselect("Family Communication Goals", ["Get family expectations", "Update family on clinical progress", "Explain & inform family medical team recommendations"], key="mult_family_comm")
-        txt_family_notes = st.text_input("Family Communication Notes", value="", key="txt_family_notes")
-
-        st.caption("7) Antibiotics (Configure up to 5 Antibiotics):")
-        
-        for i_abx in range(1, 6):
-            with st.expander(f"💊 Antibiotic #{i_abx}", expanded=(i_abx == 1)):
-                c_a1, c_a2 = st.columns(2)
-            with c_a1:
-                txt_abx_type_i = st.text_input(f"Antibiotic #{i_abx} Name", value="", key=f"txt_abx_type_{i_abx}", placeholder="e.g. IV Tazosin 4.5g QID")
-                txt_abx_ind_i = st.text_input(f"Indication #{i_abx}", value="", key=f"txt_abx_ind_{i_abx}", placeholder="e.g. Severe HAP with sepsis")
-            with c_a2:
-                sel_abx_dur_i = st.selectbox(f"Duration Target #{i_abx}", ["Till review", "5 days", "7 days", "10 days", "14 days", "30 days", "42 days"], key=f"sel_abx_dur_{i_abx}")
-                dt_abx_till_i = st.date_input(f"Complete Till Date #{i_abx}", value=None, format="DD/MM/YYYY", key=f"dt_abx_till_{i_abx}")
-                txt_abx_esc_i = st.text_input(f"Standing Escalation Order #{i_abx}", value="", key=f"txt_abx_esc_{i_abx}", placeholder="e.g. If persistent fever or shock > 48h, escalate to IV Meropenem")
-
         st.caption("8) Medications Adjustments:")
         
         live_ino_act_list = st.session_state.get("mult_inotropes_ward", [])
